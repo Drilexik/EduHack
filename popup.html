@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>EduHack - Drilex</title>
+  <style>
+    :root {
+      --bg: #12151b;
+      --panel: #1a1e26;
+      --line: #262b36;
+      --text: #e8ecf2;
+      --muted: #8b95a5;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 300px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    header img { width: 28px; height: 28px; }
+    header .title { flex: 1; }
+    header b { display: block; font-size: 14px; }
+    header small { color: var(--muted); font-size: 11px; }
+
+    section { padding: 4px 14px 8px; }
+    h2 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin: 12px 0 2px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    label.row { cursor: pointer; }
+    .row:last-child { border-bottom: none; }
+
+    /* Paste: tlačítko rozbalí podnastavení */
+    .expand {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .expand svg { color: var(--muted); transition: transform .15s; }
+    .expand[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .expand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    .sub {
+      margin: 0 0 4px 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--line);
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sub-row .speed { flex: 1; margin: 0; }
+
+    .update {
+      display: block;
+      padding: 8px 14px;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+    }
+    .update[hidden] { display: none; }
+    .update:hover { text-decoration: underline; }
+    .row .txt { flex: 1; }
+    .row small { display: block; color: var(--muted); font-size: 11px; }
+
+    /* přepínač: skutečný checkbox, jen jinak vykreslený (funguje klávesnicí i čtečkou) */
+    input[type="checkbox"] {
+      appearance: none;
+      flex: none;
+      width: 34px;
+      height: 20px;
+      margin: 0;
+      border-radius: 10px;
+      background: #3a4150;
+      position: relative;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .15s;
+    }
+    input[type="checkbox"]:checked { background: var(--accent); }
+    input[type="checkbox"]:checked::after { transform: translateX(14px); }
+    input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* výběr rychlosti: segmentované tlačítko z radio inputů */
+    .speed {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      margin: 0 0 8px;
+      background: var(--panel);
+      border-radius: 6px;
+    }
+    .speed label { flex: 1; cursor: pointer; }
+    .speed input { position: absolute; opacity: 0; pointer-events: none; }
+    .speed span {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .speed input:checked + span { background: var(--accent); color: #fff; }
+    .speed input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    body.disabled section { opacity: .45; }
+
+    footer {
+      padding: 8px 14px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    /* světlejší modrá než --accent: na tmavém pozadí čitelná i při 11px */
+    footer a { color: #60a5fa; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo48.png" alt="" />
+    <div class="title">
+      <b>EduHack</b>
+      <small id="version"></small>
+    </div>
+    <input type="checkbox" data-key="enabled" aria-label="Zapnout rozšíření" title="Zapnout / vypnout vše" />
+  </header>
+
+
+  <section>
+    <h2>Stránky</h2>
+    <label class="row">
+      <span class="txt">EduPage<small>*.edupage.org</small></span>
+      <input type="checkbox" data-key="sites.edupage" />
+    </label>
+    <label class="row">
+      <span class="txt">Akadémia<small>akademia.ocas.sk</small></span>
+      <input type="checkbox" data-key="sites.akademia" />
+    </label>
+  </section>
+
+  <section>
+    <h2>Funkce</h2>
+    <label class="row">
+      <span class="txt">Přepnutí Tabu</span>
+      <input type="checkbox" data-key="features.focus" />
+    </label>
+    <label class="row">
+      <span class="txt">Copy</span>
+      <input type="checkbox" data-key="features.clipboard" />
+    </label>
+    <div class="row">
+      <button class="expand" id="pasteExpand" aria-expanded="false" aria-controls="pasteSub">
+        Paste
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <input type="checkbox" data-key="features.paste" aria-label="Paste" />
+    </div>
+    <div class="sub" id="pasteSub" hidden>
+      <div class="sub-row">
+        <span>Speed</span>
+        <div class="speed" role="radiogroup" aria-label="Speed">
+          <label><input type="radio" name="speed" data-key="speed" value="slow" /><span>Slow</span></label>
+          <label><input type="radio" name="speed" data-key="speed" value="medium" /><span>Medium</span></label>
+          <label><input type="radio" name="speed" data-key="speed" value="fast" /><span>Fast</span></label>
+        </div>
+      </div>
+      <label class="row">
+        <span class="txt">Pause<small>ESC to Pause, Spacebar to continue</small></span>
+        <input type="checkbox" data-key="features.pause" />
+      </label>
+    </div>
+  </section>
+
+  <a class="update" id="update" href="https://github.com/Drilexik/EduHack" target="_blank" rel="noopener" hidden>Je dostupná nová verze</a>
+
+  <footer>
+    <a href="https://drilex.cz" target="_blank" rel="noopener">Made by drilex.cz</a>
+  </footer>
+
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
