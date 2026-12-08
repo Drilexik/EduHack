@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EduHack</title>
+  <link rel="icon" href="logo.png" />
+  <style>
+    :root { --bg: #12151b; --panel: #1a1e26; --line: #262b36; --text: #e8ecf2; --muted: #8b95a5; --accent: #2563eb; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 24px;
+    }
+    main { width: 100%; max-width: 420px; text-align: center; }
+    img { width: 72px; height: 72px; }
+    h1 { margin: 12px 0 4px; font-size: 28px; }
+    p.lead { margin: 0 0 28px; color: var(--muted); }
+    a.btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      transition: filter .15s;
+    }
+    a.btn:hover { filter: brightness(1.1); }
+    a.btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    ol {
+      margin: 32px 0 0;
+      padding: 16px 16px 16px 36px;
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    li { margin: 6px 0; }
+    code { background: #262b36; padding: 1px 6px; border-radius: 4px; }
+    button.copy {
+      margin-left: 4px;
+      padding: 1px 8px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="logo.png" alt="" />
+    <h1>EduHack</h1>
+    <p class="lead">Rozšíření pro Chrome, Edge a Brave</p>
+
+    <a class="btn" href="eduhack.zip" download>Stáhnout rozšíření</a>
+
+    <ol>
+      <li>Rozbal stažený ZIP.</li>
+      <li>Otevři <code id="ext">chrome://extensions</code><button class="copy" id="copy">Kopírovat</button> a zapni <b>Režim vývojáře</b>.</li>
+      <li>Klikni na <b>Načíst rozbalené</b> a vyber složku <b>EduHack</b>.</li>
+    </ol>
+  </main>
+  <script>
+    // Prohlížeč nedovolí odkaz na chrome:// stránky, proto jen kopírování adresy.
+    const ext = document.getElementById('ext');
+    if (navigator.userAgent.includes('Edg/')) ext.textContent = 'edge://extensions';
+    else if (navigator.brave) ext.textContent = 'brave://extensions';
+
+    const btn = document.getElementById('copy');
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(ext.textContent);
+      btn.textContent = 'Zkopírováno';
+    });
+  </script>
+</body>
+</html>

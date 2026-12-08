@@ -11,4 +11,13 @@ Obchází detekci Copy/Paste, UnFocus pomocí DOM Js na všech webech.
 
 Hotovo. Rozšíření běží automaticky.
 
+## ⚙️ Nastavení
+
+Klikni na ikonu rozšíření. V popupu jde:
+- vypnout celé rozšíření jedním přepínačem,
+- zapnout/vypnout jednotlivé stránky (EduPage, Akadémia),
+- zapnout/vypnout funkce: skrytí Alt+Tab, copy/cut/pravé tlačítko, postupné vkládání, pauza (Esc / Mezerník).
+
+Změny platí hned, bez obnovení stránky. Nastavení se synchronizuje přes účet v prohlížeči.
+
 Lze otestovat že vše funguje pomocí HTML stránek `detector.html` a `flash_detector_fixed.html`
