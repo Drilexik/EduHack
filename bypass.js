@@ -44,7 +44,13 @@
     }
   }, true);
 
-  // --- Ošetření vkládání (Paste) ---
+  const MIN_CPS = 1;
+  const MAX_CPS = 4.5;
+  const SPEED_CHANGE_INTERVAL_MS = 2000;
+
+  const randomDelayFromCps = (cps) => Math.round(1000 / cps);
+  const pickSpeed = () => MIN_CPS + Math.random() * (MAX_CPS - MIN_CPS);
+
   document.addEventListener('paste', async (e) => {
     e.stopImmediatePropagation();
     e.preventDefault();
@@ -55,15 +61,23 @@
     const target = document.activeElement;
     if (!target) return;
 
-    const delay = 100; 
+    let currentCps = pickSpeed();
+    let lastSpeedChange = performance.now();
 
     for (let i = 0; i < text.length; i++) {
       while (isPaused) {
         await new Promise(r => { resumeResolver = r; });
+        lastSpeedChange = performance.now();
+      }
+
+      const now = performance.now();
+      if (now - lastSpeedChange >= SPEED_CHANGE_INTERVAL_MS) {
+        currentCps = pickSpeed();
+        lastSpeedChange = now;
       }
 
       const char = text[i];
-      
+
       if (typeof target.value === 'string') {
         const start = target.selectionStart;
         const end = target.selectionEnd;
@@ -74,8 +88,17 @@
         document.execCommand('insertText', false, char);
       }
 
+      if (/[\s\n\r\t]/.test(char)) {
+        currentCps = pickSpeed();
+        lastSpeedChange = performance.now();
+      }
+
       if (i < text.length - 1) {
-        await new Promise(r => setTimeout(r, delay));
+        const jitteredCps = Math.min(
+          MAX_CPS,
+          Math.max(MIN_CPS, currentCps * (0.85 + Math.random() * 0.3))
+        );
+        await new Promise(r => setTimeout(r, randomDelayFromCps(jitteredCps)));
       }
     }
   }, true);
